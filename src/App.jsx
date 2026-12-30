@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import SellForm from "./sellForm.jsx";
 const API = "http://localhost:5000";
-
+import SignupForm from "./SignupForm.jsx";
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [email, setEmail] = useState("");
@@ -40,6 +40,20 @@ export default function App() {
     setToken(null);
     setItems([]);
   }
+  const myId = token
+    ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).id
+    : null;
+
+  async function removeItem(id) {
+    if (!window.confirm("Remove this item?")) return;
+    const res = await fetch(`${API}/listings/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 401) return logout();
+    if (!res.ok) return setMessage("Could not remove the item");
+    setItems((old) => old.filter((item) => item._id !== id));
+  }
 
   return (
     <main>
@@ -55,6 +69,7 @@ export default function App() {
           <button>Log in</button>
         </form>
       )}
+      {!token && <SignupForm api={API} />}
       <p>{message}</p>
       {token && (
         <SellForm api={API} token={token}
@@ -66,6 +81,9 @@ export default function App() {
           {item.photoUrl && <img src={item.photoUrl} alt={item.title} width="200" />}
           <h2>{item.title}</h2>
           <p>₹{item.price}</p>
+          {item.owner === myId && (
+            <button onClick={() => removeItem(item._id)}>Mark as sold</button>
+          )}
         </div>
       ))}
     </main>
