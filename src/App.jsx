@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import SellForm from "./sellForm.jsx";
-const API = "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import SignupForm from "./SignupForm.jsx";
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
