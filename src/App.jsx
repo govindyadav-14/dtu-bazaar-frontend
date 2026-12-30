@@ -95,19 +95,22 @@ export default function App() {
           </select>
         </div>
       )}
-      {shown.map((item) => (
-        <div key={item._id}>
-          {item.photoUrl && <img src={item.photoUrl} alt={item.title} width="200" />}
-          <h2>{item.title}</h2>
-          <p>₹{item.price}</p>
-          {item.owner === myId && (
-            <button onClick={() => removeItem(item._id)}>Mark as sold</button>
-          )}
-          <a href={`https://wa.me/91${item.phone}`} target="_blank" rel="noreferrer">
-            Message seller
-          </a>
-        </div>
-      ))}
+      <div className="grid">
+        {shown.map((item) => (
+          <div className="card" key={item._id}>
+            {item.photoUrl && <img src={item.photoUrl} alt={item.title} width="200" />}
+            <h2>{item.title}</h2>
+            <p>₹{item.price}</p>
+            {item.owner === myId && (
+              <button onClick={() => removeItem(item._id)}>Mark as sold</button>
+            )}
+            <a href={`https://wa.me/91${item.phone}`} target="_blank" rel="noreferrer">
+              Message seller
+            </a>
+          </div>
+        ))}
+      </div>
+
     </main>
   );
 }
