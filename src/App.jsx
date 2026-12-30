@@ -8,7 +8,8 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [items, setItems] = useState([]);
   const [message, setMessage] = useState("");
-
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
   useEffect(() => {
     if (!token) return;
     async function loadItems() {
@@ -54,7 +55,11 @@ export default function App() {
     if (!res.ok) return setMessage("Could not remove the item");
     setItems((old) => old.filter((item) => item._id !== id));
   }
-
+  const shown = items.filter(
+    (item) =>
+      item.title.toLowerCase().includes(search.toLowerCase()) &&
+      (category === "" || item.category === category)
+  );
   return (
     <main>
       <h1>DTU Bazaar</h1>
@@ -75,8 +80,22 @@ export default function App() {
         <SellForm api={API} token={token}
           onAdded={(item) => setItems((old) => [item, ...old])} />
       )}
-
-      {items.map((item) => (
+      {token && (
+        <div>
+          <input placeholder="Search items" value={search}
+            onChange={(e) => setSearch(e.target.value)} />
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All categories</option>
+            <option>Books</option>
+            <option>Lab gear</option>
+            <option>Electronics</option>
+            <option>Cycles</option>
+            <option>Hostel</option>
+            <option>Other</option>
+          </select>
+        </div>
+      )}
+      {shown.map((item) => (
         <div key={item._id}>
           {item.photoUrl && <img src={item.photoUrl} alt={item.title} width="200" />}
           <h2>{item.title}</h2>
@@ -84,6 +103,9 @@ export default function App() {
           {item.owner === myId && (
             <button onClick={() => removeItem(item._id)}>Mark as sold</button>
           )}
+          <a href={`https://wa.me/91${item.phone}`} target="_blank" rel="noreferrer">
+            Message seller
+          </a>
         </div>
       ))}
     </main>
